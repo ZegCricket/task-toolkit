@@ -6,7 +6,8 @@ it once it has been implemented and validated.
 
 ## Open decisions
 
-- [ ] **Name of the `.npz` base class and its module.** It started as
+- [x] **Name of the `.npz` base class and its module.** Decided:
+  `NpzModel`, exported from `tt.io`. It started as
   `CalibrationFormatBase` in `npz_format.py`, but it is meant for any model that
   holds long arrays plus metadata. Candidates:
   - `tt.arrays` / `ArrayModel`: named after its content
@@ -76,33 +77,34 @@ Breaking changes are cheap before the first release, so do them now.
 
 ## 3. `.npz` base class
 
-- [ ] Settle the name (see [Open decisions](#open-decisions))
-- [ ] Enforce the `kind` field on subclasses (e.g. in `__init_subclass__`)
-  instead of only documenting it
-- [ ] Make array fields read-only after loading, so that `frozen=True` also
-  protects them
-- [ ] Decide how to declare and validate array fields (dtype/shape) instead of
-  `arbitrary_types_allowed`
-- [ ] Decide whether nested models with arrays are supported
-- [ ] Align its `save`/`load` signatures with `tt.io` (path types, return
-  values, errors)
+- [x] Settle the name: `NpzModel`, in `tt.io` (see
+  [Open decisions](#open-decisions))
+- [x] Reject files of another subclass through pydantic validation
+  (`extra="forbid"`) instead of a `kind` field
+- [x] Make array fields read-only, so that `frozen=True` also protects them
+- [x] Keep `arbitrary_types_allowed` for array fields (custom array types are
+  documented in milestone 4)
+- [x] Nested models with arrays: not supported, documented in the docstring
+- [x] Align its `save`/`load` signatures with `tt.io` (path types, errors,
+  `save()` returns `None` and still forces the `.npz` suffix)
 
 ## 4. Docstrings, comments and documentation
 
-- [ ] Add numpy-style docstrings everywhere (`sgen/_utils.py` uses Google style
-  and the widgets have none)
+- [ ] Add numpy-style docstrings everywhere (the widgets have none)
 - [ ] Add comments to the code that needs them
 - [ ] Write the installation section of `README.md`
 - [ ] Add a "Getting started" page to the docs
 - [ ] Add a user guide page with examples for each module (I/O, types, `.npz`
-  models, Sgen, GUI widgets)
+  models, GUI widgets)
+- [ ] User guide: how to define a custom array type (a marker with an exact
+  dtype) for `NpzModel` fields
 - [ ] Add API pages for every module (the GUI page is still "under
   construction")
 
 ## 5. Tests
 
 - [ ] Agree on the test suite. Candidates: YAML/JSON round trips, types,
-  `.npz` round trips, `kind` mismatch, schema export
+  `NpzModel` round trips, read-only arrays, loading a file of another subclass
 - [ ] Decide whether to test the GUI widgets (e.g. with `pytest-qt`, a new
   dependency)
 

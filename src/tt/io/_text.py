@@ -33,7 +33,7 @@ def _json_default(value: Any) -> str:
     return str(value)
 
 
-def load_model(cls: type[T], file_path: str | PathLike[str]) -> T:
+def load_model(cls: type[T], filepath: str | PathLike[str]) -> T:
     """
     Loads a model from a YAML or JSON file.
 
@@ -41,7 +41,7 @@ def load_model(cls: type[T], file_path: str | PathLike[str]) -> T:
     ----------
     cls : type[T]
         The class of the model to load.
-    file_path : str | PathLike[str]
+    filepath : str | PathLike[str]
         The path to the file containing the model. Its extension must be
         `.yaml`, `.yml` or `.json`.
 
@@ -59,7 +59,7 @@ def load_model(cls: type[T], file_path: str | PathLike[str]) -> T:
     pydantic.ValidationError
         If the content of the file isn't a valid `cls`.
     """
-    path = Path(file_path).expanduser().resolve()
+    path = Path(filepath).expanduser().resolve()
 
     if not path.exists():
         raise FileNotFoundError(f"Path does not exist: {path}")
@@ -81,7 +81,7 @@ def load_model(cls: type[T], file_path: str | PathLike[str]) -> T:
 
 
 def save_model(
-    model: BaseModel, file_path: str | PathLike[str], *, schema: str | None = None
+    model: BaseModel, filepath: str | PathLike[str], *, schema: str | None = None
 ) -> None:
     """
     Saves a model to a YAML or JSON file.
@@ -92,7 +92,7 @@ def save_model(
     ----------
     model : BaseModel
         The model to save.
-    file_path : str | PathLike[str]
+    filepath : str | PathLike[str]
         The path to the file. Its extension must be `.yaml`, `.yml` or
         `.json`.
     schema : str, optional
@@ -105,7 +105,7 @@ def save_model(
     ValueError
         If the file extension isn't supported.
     """
-    path = Path(file_path).expanduser().resolve()
+    path = Path(filepath).expanduser().resolve()
 
     match path.suffix:
         case ".yaml" | ".yml":
