@@ -2,7 +2,7 @@ from enum import StrEnum
 
 import serial.tools.list_ports
 from harp.device import core
-from harp.device.client._transport import TransportError
+from harp.device.client import TransportError
 from harp.serial import open_device
 from PySide6.QtWidgets import (
     QComboBox,
@@ -28,11 +28,11 @@ class ExplorerWidget(QWidget):
         self,
         *args,
         text: str = "",
-        type: ExplorerType = ExplorerType.DIRECTORY,
+        explorer_type: ExplorerType = ExplorerType.DIRECTORY,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
-        self._type = type
+        self._type = explorer_type
 
         layout = QHBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
@@ -117,7 +117,6 @@ class ResolutionWidget(QWidget):
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
-        self._type = type
 
         layout = QHBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)

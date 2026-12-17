@@ -16,19 +16,6 @@ wheels = [
 ]
 
 [[package]]
-name = "bonsai-sgen"
-version = "0.11.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pydantic" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b3/6b/078f69e67ce05d4fe6518caf84503cc31d3fd6e2794a8c1edfd4d3b6aa0e/bonsai_sgen-0.11.1.tar.gz", hash = "sha256:30ea38807a28f3cac5f89171ddfe21a75a8e3a8decc3a2794367ddc92f86e138", size = 40107, upload-time = "2026-11-27T08:26:42.713Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ff/43/a1c5d521db6a1805ffed4f1c9fd7cab79ecb9339b5143ebc157fbbe6af0e/bonsai_sgen-0.11.1-py3-none-any.whl", hash = "sha256:d11b03f191e41c1be8656f9ace57371d4eb0f39d9dd32bfa667dbccf7528f4d5", size = 19593, upload-time = "2026-11-27T08:26:41.823Z" },
-]
-
-[[package]]
 name = "cfgv"
 version = "3.5.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1094,7 +1081,6 @@ name = "task-toolkit"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "bonsai-sgen" },
     { name = "harp-serial" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -1118,7 +1104,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "bonsai-sgen", specifier = ">=0.11.1" },
     { name = "harp-serial", specifier = ">=0.5.0" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "pydantic", specifier = ">=2.13.4" },

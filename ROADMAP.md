@@ -42,31 +42,36 @@ it once it has been implemented and validated.
 
 Breaking changes are cheap before the first release, so do them now.
 
-- [ ] Split the package by concern:
-  - `tt.io`: `load_model`/`save_model` (YAML/JSON) and the `.npz` base class
+- [x] Split the package by concern:
+  - `tt.io`: `load_model`/`save_model` (YAML/JSON). The `.npz` base class moves
+    here in milestone 3
   - `tt.types`: `SerialPort`, `PathWithExtension` and future shared types
-  - `tt.sgen`: JSON schema export and Bonsai.Sgen only
+  - `tt.sgen`: removed, replaced by the `bonsai-sgen` package (which is no
+    longer a dependency of `tt`)
   - `tt.gui`: reusable widgets
-- [ ] Define a public API for each subpackage (`__all__`) and add a `py.typed`
+- [x] Define a public API for each subpackage (`__all__`) and add a `py.typed`
   marker
-- [ ] `SerialPort`: the Windows pattern rejects `COM1`–`COM9`, and the UNIX
-  pattern only accepts `/dev/ttyUSB*` (no `/dev/ttyACM*` or macOS ports)
-- [ ] `PathWithExtension`: reject extensions without a leading dot (open TODO
-  in `tests/test_types.py`)
-- [ ] `save_model`: stop registering YAML representers globally on every call,
+- [x] `SerialPort`: accept `COM1`–`COM9` on Windows (UNIX stays
+  `/dev/ttyUSB*` only)
+- [x] `PathWithExtension`: reject extensions without a leading dot
+- [x] `PathWithExtension`: anchor the JSON schema pattern to the end of the
+  path (`\.py$` instead of `\.py`)
+- [x] `save_model`: stop registering YAML representers globally on every call,
   and handle `PosixPath` as well as `WindowsPath`
-- [ ] `load_model`/`save_model`: use `model_validate`, open files with an
+- [x] `load_model`/`save_model`: use `model_validate`, open files with an
   explicit encoding, and accept the same path types everywhere
-- [ ] `generate_schema`: don't rely on paths relative to the current working
-  directory, and create the output folders if they are missing
-- [ ] Explore the new `bonsai-sgen` Python package and adapt the current
-  `bonsai_sgen`/`generate_schema` solution to it
-- [ ] `export_schema`: fix its type hints (it also accepts a list of models)
-- [ ] `ResolutionWidget`: remove the leftover `self._type = type`
-- [ ] `SerialComboBox`: stop importing the private
+- [x] Write durations as `HH:MM:SS` (no days part) in both YAML and JSON
+- [x] `generate_schema`: resolved by switching to `bonsai-sgen` (the function
+  was removed)
+- [x] Explore the new `bonsai-sgen` Python package and adapt the current
+  solution to it: schema export and C# generation now use its CLI
+- [x] `export_schema`: resolved by switching to `bonsai-sgen` (the function was
+  removed)
+- [x] `ResolutionWidget`: remove the leftover `self._type = type`
+- [x] `SerialComboBox`: stop importing the private
   `harp.device.client._transport` module
-- [ ] `ExplorerWidget`: rename the `type` parameter, which shadows the builtin
-- [ ] Update `tests/test_types.py`, which expects an outdated `SerialPort`
+- [x] `ExplorerWidget`: rename the `type` parameter to `explorer_type`
+- [x] Update `tests/test_types.py`, which expected an outdated `SerialPort`
   pattern
 
 ## 3. `.npz` base class
