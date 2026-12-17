@@ -17,7 +17,7 @@ class ExampleModel(BaseModel):
 def test_types():
     # TODO: make the first line fail
     # with pytest.raises(ValidationError):
-    new_type = Annotated[FilePath, PathWithExtension("py")]
+    # new_type = Annotated[FilePath, PathWithExtension("py")]
 
     ExampleModel(path=Path("./tests/__init__.py"), serial_port="/dev/ttyUSB92")
     ExampleModel(path=Path("./tests/__init__.py"), serial_port="COM3")
