@@ -11,7 +11,7 @@
 # The site_name is shown in the page header and the browser window title
 #
 # Read more: https://zensical.org/docs/setup/basics/#site_name
-site_name = "task-utils"
+site_name = "task-toolkit"
 
 # The site_description is included in the HTML head and should contain a
 # meaningful description of the site content for use by search engines.
@@ -27,8 +27,8 @@ site_author = "José Grilo"
 # The site_url is the canonical URL for your site. When building online
 # documentation you should set this.
 # Read more: https://zensical.org/docs/setup/basics/#site_url
-site_url = "https://zegcricket.github.io/task-utils/"
-repo_url = "https://github.com/ZegCricket/task-utils"
+site_url = "https://zegcricket.github.io/task-toolkit/"
+repo_url = "https://github.com/ZegCricket/task-toolkit"
 
 # The copyright notice appears in the page footer and can contain an HTML
 # fragment.
@@ -314,7 +314,7 @@ toggle.name = "Switch to system preference"
 # ----------------------------------------------------------------------------
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
-link = "https://github.com/ZegCricket/task-utils"
+link = "https://github.com/ZegCricket/task-toolkit"
 
 # ----------------------------------------------------------------------------
 # In this section you can configure the Markdown extensions that are used when
@@ -367,4 +367,5 @@ show_submodules = true
 show_source = false
 
 [project.markdown_extensions.zensical.extensions.macros]
-on_error_fail = false
+on_error_fail = true
+module_name = "docs/macros"
