@@ -86,7 +86,9 @@ def save_model(
     """
     Saves a model to a YAML or JSON file.
 
-    Fields equal to their default value are not written.
+    Fields equal to their default value are not written. Paths and enums are
+    written as strings, and durations (`datetime.timedelta`) as `HH:MM:SS`,
+    with hours above 23 instead of days (e.g. `26:03:04`).
 
     Parameters
     ----------

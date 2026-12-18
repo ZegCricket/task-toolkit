@@ -90,16 +90,18 @@ Breaking changes are cheap before the first release, so do them now.
 
 ## 4. Docstrings, comments and documentation
 
-- [ ] Add numpy-style docstrings everywhere (the widgets have none)
-- [ ] Add comments to the code that needs them
-- [ ] Write the installation section of `README.md`
-- [ ] Add a "Getting started" page to the docs
-- [ ] Add a user guide page with examples for each module (I/O, types, `.npz`
+- [x] Add numpy-style docstrings everywhere (widgets and `SerialPort`)
+- [x] Add comments to the code that needs them
+- [x] Write the installation section of `README.md` (from GitHub for now)
+- [x] Add a "Getting started" page to the docs
+- [x] Add a user guide page with examples for each module (I/O, types, `.npz`
   models, GUI widgets)
-- [ ] User guide: how to define a custom array type (a marker with an exact
+- [x] User guide: how to define a custom array type (a marker with an exact
   dtype) for `NpzModel` fields
-- [ ] Add API pages for every module (the GUI page is still "under
-  construction")
+- [x] Add API pages for every module (including the GUI page)
+- [x] `SerialComboBox`: rename the `id` parameter and attribute to `device_id`
+- [x] `NpzModel.save`: write the array entries in field order, so the file
+  layout is stable
 
 ## 5. Tests
 
@@ -110,6 +112,8 @@ Breaking changes are cheap before the first release, so do them now.
 
 ## 6. First release (0.1.0)
 
+- [ ] Switch the installation instructions (README, Getting started) to
+  PyPI
 - [ ] Tag and publish `0.1.0`
 
 ## 7. After the first release: GUI launcher template
@@ -136,3 +140,7 @@ Ideas that are worth keeping but are not planned yet.
 
 - [ ] Add a CI workflow that runs the pre-commit hooks and `pytest` on pull
   requests
+- [ ] `ExplorerWidget.browse`: cancelling the dialog clears the path that was
+  already in the line edit
+- [ ] Add a section in the documentation on how to enforce the `dtype` and
+  `shape` of an array in a model

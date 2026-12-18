@@ -11,17 +11,24 @@ from pydantic_core import CoreSchema, PydanticCustomError, core_schema
 
 __all__ = ["PathWithExtension", "SerialPort"]
 
-# A serial port name. The accepted pattern depends on the platform the code
-# runs on: COM1, COM2, ... on Windows and /dev/ttyUSB0, ... elsewhere
+# The accepted serial port names depend on the platform the code runs on
 match sys.platform:
     case "win32":
-        SerialPort = Annotated[
-            str, StringConstraints(pattern=r"^COM[1-9]\d*$", to_lower=False)
-        ]
+        _SERIAL_PORT_PATTERN = r"^COM[1-9]\d*$"
     case _:
-        SerialPort = Annotated[
-            str, StringConstraints(pattern=r"^/dev/ttyUSB\d+$", to_lower=False)
-        ]
+        _SERIAL_PORT_PATTERN = r"^/dev/ttyUSB\d+$"
+
+SerialPort = Annotated[
+    str, StringConstraints(pattern=_SERIAL_PORT_PATTERN, to_lower=False)
+]
+"""
+Pydantic type of a serial port name.
+
+The accepted names depend on the platform the code runs on: `COM1`, `COM2`,
+... on Windows, and `/dev/ttyUSB0`, `/dev/ttyUSB1`, ... elsewhere. The pattern
+is also written to the JSON schema, so a schema exported on Windows only
+accepts Windows ports.
+"""
 
 
 @dataclass

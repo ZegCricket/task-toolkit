@@ -47,6 +47,13 @@ Copyright &copy; 2026 José Grilo
 # Read more: https://zensical.org/docs/setup/navigation/
 nav = [
   { "Home" = "index.md" },
+  { "Getting started" = "getting-started.md" },
+  {"User guide" = [
+    {"Loading and saving models" = "guide/io.md"},
+    {"NpzModel" = "guide/npz.md"},
+    {"Types" = "guide/types.md"},
+    {"GUI widgets" = "guide/gui.md"}
+  ]},
   {"API" = [
     {"IO" = "api/io.md"},
     {"Types" = "api/types.md"},

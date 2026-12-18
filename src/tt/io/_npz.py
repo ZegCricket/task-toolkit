@@ -122,7 +122,12 @@ class NpzModel(BaseModel):
         # Split the fields into native arrays and JSON metadata. Field names
         # are used instead of aliases, so `load` can always read them back
         array_fields = self._array_fields()
-        arrays = {name: getattr(self, name) for name in array_fields}
+        # Keep the declaration order of the fields, so the file layout is stable
+        arrays = {
+            name: getattr(self, name)
+            for name in type(self).model_fields
+            if name in array_fields
+        }
         metadata = self.model_dump_json(exclude=array_fields, by_alias=False)
 
         # The metadata is stored as a 0-d unicode array, readable without pickle
