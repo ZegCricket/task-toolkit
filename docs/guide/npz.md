@@ -26,7 +26,6 @@ class SpeakerCalibration(NpzModel):
     microphone: Microphone
     frequencies: np.ndarray
     gains: np.ndarray
-    noise_floor: np.ndarray | None = None
 
 
 calibration = SpeakerCalibration(
@@ -96,10 +95,8 @@ with np.load("left_speaker.npz") as data:
 
 ```text
 ['metadata', 'frequencies', 'gains']
-{"speaker":"left","microphone":{"model":"GRAS 40BF","sensitivity":4.0},"noise_floor":null}
+{"speaker":"left","microphone":{"model":"GRAS 40BF","sensitivity":4.0}}
 ```
-
-An optional array that is `None` is stored in the metadata as `null`.
 
 ## Read-only arrays
 
@@ -113,10 +110,9 @@ except ValueError as error:
     print(error)  # assignment destination is read-only
 ```
 
-When creating a model, the arrays you pass aren't copied: the model holds
-read-only views of them. Your own array stays writable, and changing it also
-changes what the model sees. Pass a copy (`gains.copy()`) to keep them
-independent. Arrays loaded from a file aren't shared with anything.
+When creating a model, the arrays you pass are copied: the model holds
+read-only copies of them. Your own array stays writable, and changing it
+doesn't change the model.
 
 ## Limitations
 
@@ -124,5 +120,9 @@ independent. Arrays loaded from a file aren't shared with anything.
   models, lists or dicts aren't supported: `save` raises a pydantic
   serialization error. Nested models without arrays (like `microphone` above)
   are stored in the metadata.
+- Array fields can't be unions, such as `np.ndarray | None` or
+  `np.ndarray | list[float]`: an array field always holds an array, so the
+  entries of the file don't depend on the values. Defining such a subclass
+  raises a `TypeError`.
 - A field can't be named `metadata`, since that's the name of the metadata
   entry. Defining such a subclass raises a `TypeError`.

@@ -1,7 +1,8 @@
 import json
 from os import PathLike
 from pathlib import Path
-from typing import Any, Self
+from types import UnionType
+from typing import Annotated, Any, Self, Union, get_args, get_origin
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, model_validator
@@ -9,24 +10,83 @@ from pydantic import BaseModel, ConfigDict, model_validator
 METADATA_KEY = "metadata"
 
 
-def _read_only(array: np.ndarray) -> np.ndarray:
+def _read_only_copy(array: np.ndarray) -> np.ndarray:
     """
-    Returns a read-only view of an array.
+    Returns a read-only copy of an array.
 
     Parameters
     ----------
     array : np.ndarray
-        The array to protect. It isn't modified, so it stays writable.
+        The array to copy. It isn't modified, so it stays writable.
 
     Returns
     -------
     np.ndarray
-        A view sharing the data of `array` (nothing is copied) that can't be
-        written to.
+        A copy of `array` that doesn't share its data and can't be written to.
     """
-    view = array.view()
-    view.flags.writeable = False
-    return view
+    copy = array.copy()
+    copy.flags.writeable = False
+    return copy
+
+
+def _is_array_type(annotation: Any) -> bool:
+    """
+    Checks whether a type annotation is an array type.
+
+    Parameters
+    ----------
+    annotation : Any
+        The type annotation to check.
+
+    Returns
+    -------
+    bool
+        True for `np.ndarray`, its subclasses, its parametrized forms and type
+        aliases of it (e.g. `npt.NDArray[np.float64]`), also when wrapped in
+        `Annotated`.
+    """
+    # Unwrap the annotation until a plain type (or a union) remains
+    while True:
+        if get_origin(annotation) is Annotated:
+            # Annotated[X, ...] -> X
+            annotation = get_args(annotation)[0]
+        elif hasattr(annotation, "__value__"):
+            # `type Alias = X` -> X. Checked by attribute, since TypeAliasType
+            # only exists from Python 3.12
+            annotation = annotation.__value__
+        elif get_origin(annotation) is not None and get_origin(annotation) not in (
+            Union,
+            UnionType,
+        ):
+            # Parametrized forms, e.g. np.ndarray[...] -> np.ndarray, or
+            # npt.NDArray[np.float64] -> npt.NDArray
+            annotation = get_origin(annotation)
+        else:
+            break
+
+    return isinstance(annotation, type) and issubclass(annotation, np.ndarray)
+
+
+def _is_union_with_array(annotation: Any) -> bool:
+    """
+    Checks whether a type annotation is a union that includes an array type.
+
+    Parameters
+    ----------
+    annotation : Any
+        The type annotation to check.
+
+    Returns
+    -------
+    bool
+        True for annotations such as `np.ndarray | None` or
+        `np.ndarray | list[float]`.
+    """
+    # Both `X | Y` and `Optional[X]` have Union as their origin
+    if get_origin(annotation) not in (Union, UnionType):
+        return False
+
+    return any(_is_array_type(arg) for arg in get_args(annotation))
 
 
 class NpzModel(BaseModel):
@@ -43,9 +103,12 @@ class NpzModel(BaseModel):
 
     Notes
     -----
-    - The model is frozen, and its arrays are read-only views, so their
+    - The model is frozen, and its arrays are read-only copies, so their
       contents can't be changed either. An array passed when creating a model
-      isn't copied, so the caller's own array stays writable.
+      is copied, so the caller's own array stays writable and changing it
+      doesn't change the model.
+    - Array fields can't be unions (e.g. `np.ndarray | None`): defining such a
+      subclass raises a `TypeError`.
     - Unknown fields are forbidden (`extra="forbid"`). Together with the
       required fields, this makes `load` reject a file saved by another
       subclass.
@@ -84,12 +147,23 @@ class NpzModel(BaseModel):
                 "the name is reserved for the metadata entry of the .npz file"
             )
 
+        # An array field must always hold an array, so the entries of the file
+        # don't depend on the values of the model
+        for name, field in cls.model_fields.items():
+            if _is_union_with_array(field.annotation):
+                raise TypeError(
+                    f"{cls.__name__}.{name} can't be a union with an array "
+                    f"({field.annotation}): array fields must always hold an array"
+                )
+
     @model_validator(mode="before")
     @classmethod
-    def _make_arrays_read_only(cls, data: Any) -> Any:
+    def _copy_arrays_read_only(cls, data: Any) -> Any:
+        # Store read-only copies, so changing the caller's arrays doesn't
+        # change the model
         if isinstance(data, dict):
             return {
-                key: _read_only(value) if isinstance(value, np.ndarray) else value
+                key: _read_only_copy(value) if isinstance(value, np.ndarray) else value
                 for key, value in data.items()
             }
 
