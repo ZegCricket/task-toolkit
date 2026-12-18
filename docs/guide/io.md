@@ -64,7 +64,8 @@ A few things to note:
 - Enums and paths are written as plain strings.
 - Durations (`datetime.timedelta`) are written as `HH:MM:SS` in both formats.
   There's no days part: hours go above 23 instead (one day and two hours is
-  `26:00:00`). Fractions of a second are dropped.
+  `26:00:00`). Fractions of a second are kept, without trailing zeros (1.5
+  seconds is `00:00:01.5`).
 
 ### Pointing to a JSON schema
 

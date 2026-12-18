@@ -88,7 +88,8 @@ def save_model(
 
     Fields equal to their default value are not written. Paths and enums are
     written as strings, and durations (`datetime.timedelta`) as `HH:MM:SS`,
-    with hours above 23 instead of days (e.g. `26:03:04`).
+    with hours above 23 instead of days (e.g. `26:03:04`). Fractions of a
+    second are kept, without trailing zeros (e.g. `00:00:01.5`).
 
     Parameters
     ----------

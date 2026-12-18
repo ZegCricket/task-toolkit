@@ -18,26 +18,37 @@ class _ModelDumper(yaml.SafeDumper):
 
 def _format_timedelta(td: datetime.timedelta) -> str:
     """
-    Formats a timedelta as `HH:MM:SS`.
+    Formats a timedelta as `HH:MM:SS[.ffffff]`.
 
     Parameters
     ----------
     td : datetime.timedelta
-        The timedelta to format. Fractions of a second are discarded.
+        The timedelta to format.
 
     Returns
     -------
     str
         The formatted timedelta, e.g. `00:00:30`. Hours aren't capped at 23,
         so one day, two hours, three minutes and four seconds is `26:03:04`.
+        Fractions of a second are kept, without trailing zeros (1.5 seconds is
+        `00:00:01.5`).
     """
-    # Split the total number of seconds into hours, minutes and seconds.
-    # Days are folded into the hours
-    total_seconds = int(td.total_seconds())
+    # Work with whole microseconds (the resolution of a timedelta), so no
+    # precision is lost to floating point
+    total_microseconds = td // datetime.timedelta(microseconds=1)
+    total_seconds, microseconds = divmod(total_microseconds, 1000000)
+
+    # Split the seconds into hours, minutes and seconds. Days are folded into
+    # the hours
     hours, rem = divmod(total_seconds, 3600)
     minutes, seconds = divmod(rem, 60)
+    text = f"{hours:02}:{minutes:02}:{seconds:02}"
 
-    return f"{hours:02}:{minutes:02}:{seconds:02}"
+    # Append the fraction only when there is one, without trailing zeros
+    if microseconds:
+        text += f".{microseconds:06}".rstrip("0")
+
+    return text
 
 
 def _timedelta_representer(
