@@ -105,10 +105,14 @@ Breaking changes are cheap before the first release, so do them now.
 
 ## 5. Tests
 
-- [ ] Agree on the test suite. Candidates: YAML/JSON round trips, types,
-  `NpzModel` round trips, read-only arrays, loading a file of another subclass
-- [ ] Decide whether to test the GUI widgets (e.g. with `pytest-qt`, a new
-  dependency)
+- [x] Add a test suite for types, YAML/JSON I/O and `NpzModel`, with pytest
+  and a coverage report configured in `pyproject.toml`
+- [x] GUI widgets: no tests for now (moved to the parking lot)
+- [x] Keep fractions of a second in durations (`00:00:01.5`)
+- [x] `NpzModel`: reject array fields declared as unions (e.g.
+  `np.ndarray | None`)
+- [x] `NpzModel`: store read-only copies of the arrays passed in, so changing
+  the original arrays doesn't change the model
 
 ## 6. First release (0.1.0)
 
@@ -144,3 +148,5 @@ Ideas that are worth keeping but are not planned yet.
   already in the line edit
 - [ ] Add a section in the documentation on how to enforce the `dtype` and
   `shape` of an array in a model
+- [ ] Test the GUI widgets (an offscreen `QApplication` fixture, or
+  `pytest-qt`, which is a new dependency)
